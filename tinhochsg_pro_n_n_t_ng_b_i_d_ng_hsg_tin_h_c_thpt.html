@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinHocHSG Pro - Nền tảng Bồi dưỡng HSG Tin học THPT</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            dark: '#0F172A',
+                            slate: '#1E293B',
+                            indigo: '#4F46E5',
+                            purple: '#7C3AED',
+                            emerald: '#10B981',
+                            light: '#F8FAFC',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .code-scroll::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        .code-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Subtle Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        .tab-active {
+            color: #4F46E5;
+            background-color: #EEF2FF;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 1. HEADER & NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-lg tracking-tight leading-none">
+                            TinHoc<span class="text-indigo-400">HSG</span> <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 ml-0.5">Pro</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-medium mt-0.5 hidden sm:block">Hệ thống Bồi dưỡng Tin học THPT</div>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation (1 line compact) -->
+                <nav class="hidden lg:flex items-center space-x-1 bg-slate-800/70 p-1 rounded-xl border border-slate-700/60">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 text-white bg-indigo-600 shadow-sm">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tổng quan
+                    </button>
+                    <button onclick="switchTab('quiz')" id="nav-quiz" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all flex items-center gap-1.5">
+                        <i data-lucide="check-square" class="w-4 h-4"></i> Trắc nghiệm
+                    </button>
+                    <button onclick="switchTab('judge')" id="nav-judge" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all flex items-center gap-1.5">
+                        <i data-lucide="code-2" class="w-4 h-4"></i> Lập trình & Chấm
+                    </button>
+                    <button onclick="switchTab('ai-docs')" id="nav-ai-docs" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Tài liệu & Tạo đề AI
+                    </button>
+                    <button onclick="switchTab('leaderboard')" id="nav-leaderboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all flex items-center gap-1.5">
+                        <i data-lucide="trophy" class="w-4 h-4"></i> Bảng điểm
+                    </button>
+                </nav>
+
+                <!-- Role Switcher & Mobile Menu -->
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+                        <button id="role-teacher" onclick="setRole('teacher')" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow">
+                            Giáo viên
+                        </button>
+                        <button id="role-student" onclick="setRole('student')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all">
+                            Học sinh
+                        </button>
+                    </div>
+
+                    <button class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-[#1E293B] border-t border-slate-700 px-4 py-3 space-y-1">
+            <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-slate-700 flex items-center gap-2">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-indigo-400"></i> Tổng quan
+            </button>
+            <button onclick="switchTab('quiz'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i> Trắc nghiệm
+            </button>
+            <button onclick="switchTab('judge'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i data-lucide="code-2" class="w-4 h-4 text-purple-400"></i> Lập trình & Chấm
+            </button>
+            <button onclick="switchTab('ai-docs'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Tài liệu & Tạo đề AI
+            </button>
+            <button onclick="switchTab('leaderboard'); toggleMobileMenu()" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4 text-yellow-400"></i> Bảng điểm
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- HERO BANNER (Always visible or compact on sub-tabs, prominent on Dashboard) -->
+        <section id="hero-banner" class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] text-white p-6 sm:p-10 shadow-xl border border-slate-700/50">
+            <!-- Decorative Glow -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                <div class="max-w-2xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Phiên bản 2026 • Chuẩn cấu trúc thi HSG Tin học THPT mới
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Chinh phục kỳ thi <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-purple-300 to-emerald-300">Học sinh giỏi Tin học</span> cùng AI & Online Judge
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Nền tảng bồi dưỡng toàn diện: Luyện trắc nghiệm Đúng/Sai lũy tiến, thực hành C++17 / Python 3 chấm tự động chuẩn Themis, cùng kho tài liệu và công cụ sinh đề thông minh.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="switchTab('quiz')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm shadow-lg shadow-indigo-500/30 transition-all flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-4 h-4"></i> Bắt đầu luyện đề
+                        </button>
+                        <button onclick="switchTab('ai-docs')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm backdrop-blur-sm transition-all flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i> Tạo đề tự động bằng AI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role Info Badge -->
+                <div class="glass-dark rounded-2xl p-4 sm:p-5 w-full lg:w-72 shrink-0 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+                        <span class="text-xs text-slate-400 font-medium">Chế độ hiện tại</span>
+                        <span id="role-badge-text" class="text-xs font-bold text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded-md border border-indigo-500/30">Giáo viên phụ trách</span>
+                    </div>
+                    <div class="space-y-2 text-xs text-slate-300">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            <span>Quản lý đội tuyển & Xuất Excel</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            <span>Sinh bộ test chuẩn Themis (INP/OUT)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            <span>Chấm bài tự động thời gian thực</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD TAB -->
+        <section id="tab-dashboard" class="tab-content space-y-6 animate-fade-in">
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-indigo-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Học sinh đội tuyển</p>
+                            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">42</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="users" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center text-xs text-emerald-600 font-medium">
+                        <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1"></i> +4 học sinh mới tháng này
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-purple-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ngân hàng câu hỏi</p>
+                            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">1,280</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <i data-lucide="database" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center text-xs text-slate-500 font-medium">
+                        Gồm 4 lựa chọn & Đúng/Sai mới
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-emerald-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bài lập trình tối ưu</p>
+                            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">165</h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="terminal" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center text-xs text-emerald-600 font-medium">
+                        Đầy đủ Subtask & Test Themis
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-amber-500">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Điểm trung bình</p>
+                            <h3 class="text-2xl font-extrabold text-slate-900 mt-1">16.4 <span class="text-sm font-medium text-slate-400">/20</span></h3>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center text-xs text-emerald-600 font-medium">
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 mr-1"></i> +1.2 điểm so với kỳ trước
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart & Top 3 Leaderboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Radar / Bar Chart -->
+                <div class="lg:col-span-2 glass-card rounded-2xl p-6 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Biểu đồ năng lực đội tuyển theo chuyên đề</h2>
+                            <p class="text-xs text-slate-500">Mức độ thành thạo trung bình của 42 học sinh (Thang điểm 100%)</p>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 self-start">
+                            Cập nhật tuần 12
+                        </span>
+                    </div>
+                    <div class="h-72 w-full">
+                        <canvas id="competencyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top 3 Students -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Top 3 dẫn đầu tuần</h2>
+                            <p class="text-xs text-slate-500">Vinh danh thành tích xuất sắc nhất</p>
+                        </div>
+                        <i data-lucide="crown" class="w-5 h-5 text-amber-500"></i>
+                    </div>
+
+                    <div class="space-y-3 flex-1">
+                        <!-- Gold -->
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50/30 border border-amber-200/70">
+                            <div class="w-10 h-10 rounded-full bg-amber-400 text-white font-extrabold flex items-center justify-center shadow-sm text-sm shrink-0">
+                                🥇
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate">Nguyễn Minh Khôi</h4>
+                                <p class="text-xs text-slate-500">Lớp 12A1 • AC: 48/50 bài</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-base font-extrabold text-amber-600">19.5</span>
+                                <p class="text-[10px] text-slate-400 uppercase">điểm</p>
+                            </div>
+                        </div>
+
+                        <!-- Silver -->
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200">
+                            <div class="w-10 h-10 rounded-full bg-slate-300 text-slate-700 font-extrabold flex items-center justify-center shadow-sm text-sm shrink-0">
+                                🥈
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate">Trần Bảo Ngọc</h4>
+                                <p class="text-xs text-slate-500">Lớp 11A2 • AC: 45/50 bài</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-base font-extrabold text-slate-700">18.75</span>
+                                <p class="text-[10px] text-slate-400 uppercase">điểm</p>
+                            </div>
+                        </div>
+
+                        <!-- Bronze -->
+                        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-gradient-to-r from-orange-50 to-amber-50/20 border border-orange-200/70">
+                            <div class="w-10 h-10 rounded-full bg-orange-300 text-orange-900 font-extrabold flex items-center justify-center shadow-sm text-sm shrink-0">
+                                🥉
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-slate-900 text-sm truncate">Lê Hoàng Phúc</h4>
+                                <p class="text-xs text-slate-500">Lớp 12A1 • AC: 43/50 bài</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-base font-extrabold text-orange-600">18.25</span>
+                                <p class="text-[10px] text-slate-400 uppercase">điểm</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="switchTab('leaderboard')" class="mt-4 w-full py-2.5 rounded-xl text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition-colors">
+                        Xem toàn bộ bảng điểm →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. QUIZ TAB (Trắc nghiệm chuẩn mới) -->
+        <section id="tab-quiz" class="tab-content hidden space-y-6 animate-fade-in">
+            <!-- Quiz Header Bar -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="file-check-2" class="w-5 h-5 text-indigo-600"></i>
+                        Đề luyện Trắc nghiệm Tin học HSG (Cấu trúc 2026)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Gồm Phần I (4 lựa chọn) & Phần II (Đúng/Sai 4 ý tính điểm lũy tiến: 0.1 - 0.25 - 0.5 - 1.0)</p>
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white font-mono text-sm font-bold shadow-inner">
+                        <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="quiz-timer">45:00</span>
+                    </div>
+                    <button onclick="submitQuiz()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i> Nộp bài
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question 1: Multiple Choice (A, B, C, D) -->
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                        Phần I • Câu 1 (4 lựa chọn)
+                    </span>
+                    <span class="text-xs text-slate-400 font-medium">Chuyên đề: STL (map/vector)</span>
+                </div>
+                <p class="text-slate-800 font-semibold text-base leading-relaxed">
+                    Trong C++17, độ phức tạp thời gian trung bình để chèn và tìm kiếm một phần tử theo khóa trong cấu trúc dữ liệu <code class="font-mono text-sm bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">std::map&lt;int, int&gt;</code> với <em>N</em> phần tử là bao nhiêu?
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <label class="quiz-option flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                        <input type="radio" name="q1" value="A" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-bold text-slate-700">A.</span>
+                        <span class="text-sm text-slate-700 font-mono">O(1)</span>
+                    </label>
+                    <label class="quiz-option flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                        <input type="radio" name="q1" value="B" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-bold text-slate-700">B.</span>
+                        <span class="text-sm text-slate-700 font-mono">O(log N)</span>
+                    </label>
+                    <label class="quiz-option flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                        <input type="radio" name="q1" value="C" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-bold text-slate-700">C.</span>
+                        <span class="text-sm text-slate-700 font-mono">O(N)</span>
+                    </label>
+                    <label class="quiz-option flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer transition-all">
+                        <input type="radio" name="q1" value="D" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-bold text-slate-700">D.</span>
+                        <span class="text-sm text-slate-700 font-mono">O(N log N)</span>
+                    </label>
+                </div>
+
+                <!-- Explanation Box (Hidden until submit) -->
+                <div id="exp-q1" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 space-y-1">
+                    <div class="font-bold flex items-center gap-1.5 text-emerald-700">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i> Đáp án đúng: B. O(log N)
+                    </div>
+                    <p class="text-xs leading-relaxed">
+                        <strong>Giải thích:</strong> <code class="font-mono">std::map</code> trong C++ được cài đặt dựa trên cây nhị phân tìm kiếm cân bằng (Red-Black Tree), do đó mọi thao tác chèn, xóa và tìm kiếm đều có độ phức tạp thời gian là <strong>O(log N)</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Question 2: True/False (4 sub-statements) -->
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold border border-purple-100">
+                        Phần II • Câu 2 (Đúng / Sai lũy tiến)
+                    </span>
+                    <span class="text-xs text-slate-400 font-medium">Chuyên đề: Số học tối ưu</span>
+                </div>
+                <p class="text-slate-800 font-semibold text-base leading-relaxed">
+                    Xét thuật toán Sàng Eratosthenes để tìm tất cả các số nguyên tố không vượt quá <em>N</em>. Các nhận định sau đây là Đúng hay Sai?
+                </p>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Ý</th>
+                                <th class="px-4 py-3 font-semibold">Nội dung mệnh đề</th>
+                                <th class="px-4 py-3 text-center font-semibold w-24">Đúng</th>
+                                <th class="px-4 py-3 text-center font-semibold w-24">Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-indigo-600">a)</td>
+                                <td class="px-4 py-3 text-slate-700">Độ phức tạp thời gian của thuật toán là <code class="font-mono text-xs bg-slate-100 px-1 rounded">O(N log log N)</code>.</td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2a" value="T" class="w-4 h-4 text-emerald-600"></td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2a" value="F" class="w-4 h-4 text-rose-600"></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-indigo-600">b)</td>
+                                <td class="px-4 py-3 text-slate-700">Vòng lặp ngoài chỉ cần duyệt biến <code class="font-mono text-xs bg-slate-100 px-1 rounded">i</code> từ 2 đến <code class="font-mono text-xs bg-slate-100 px-1 rounded">N/2</code> để đảm bảo tối ưu nhất.</td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2b" value="T" class="w-4 h-4 text-emerald-600"></td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2b" value="F" class="w-4 h-4 text-rose-600"></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-indigo-600">c)</td>
+                                <td class="px-4 py-3 text-slate-700">Khi đánh dấu bội số của số nguyên tố <code class="font-mono text-xs bg-slate-100 px-1 rounded">i</code>, ta có thể bắt đầu từ <code class="font-mono text-xs bg-slate-100 px-1 rounded">i * i</code>.</td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2c" value="T" class="w-4 h-4 text-emerald-600"></td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2c" value="F" class="w-4 h-4 text-rose-600"></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-bold text-indigo-600">d)</td>
+                                <td class="px-4 py-3 text-slate-700">Sàng Eratosthenes thông thường tốn <code class="font-mono text-xs bg-slate-100 px-1 rounded">O(1)</code> bộ nhớ phụ.</td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2d" value="T" class="w-4 h-4 text-emerald-600"></td>
+                                <td class="px-4 py-3 text-center"><input type="radio" name="q2d" value="F" class="w-4 h-4 text-rose-600"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Explanation Box (Hidden until submit) -->
+                <div id="exp-q2" class="hidden mt-4 p-4 rounded-xl bg-purple-50 border border-purple-200 text-sm text-purple-900 space-y-1.5">
+                    <div class="font-bold flex items-center gap-1.5 text-purple-700">
+                        <i data-lucide="info" class="w-4 h-4"></i> Đáp án chuẩn: a) Đúng | b) Sai | c) Đúng | d) Sai
+                    </div>
+                    <p class="text-xs leading-relaxed">
+                        <strong>Giải thích:</strong> Ý b) sai vì chỉ cần duyệt đến <code class="font-mono">√N</code>. Ý d) sai vì sàng cần mảng đánh dấu độ lớn <code class="font-mono">O(N)</code>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ONLINE JUDGE STUDIO TAB (Lập trình & Chấm) -->
+        <section id="tab-judge" class="tab-content hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <!-- Left Column: Problem Statement & AI Hints -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[11px] font-bold font-mono">PROB_042</span>
+                                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-bold">Số học & STL Map</span>
+                                </div>
+                                <h2 class="text-xl font-extrabold text-slate-900">ĐẾM CẶP SỐ NGUYÊN TỐ</h2>
+                            </div>
+                            <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">1.0s | 256MB</span>
+                        </div>
+
+                        <div class="text-sm text-slate-700 space-y-3 leading-relaxed border-t border-slate-100 pt-3">
+                            <p>Cho một dãy số nguyên dương <em>A</em> gồm <em>N</em> phần tử và một số nguyên dương <em>K</em>. Hãy đếm số lượng cặp chỉ số <code class="font-mono text-xs bg-slate-100 px-1 rounded">(i, j)</code> với <code class="font-mono text-xs bg-slate-100 px-1 rounded">1 ≤ i &lt; j ≤ N</code> sao cho:</p>
+                            <ul class="list-disc pl-5 space-y-1 text-slate-600">
+                                <li><code class="font-mono text-xs">A[i] + A[j] = K</code></li>
+                                <li>Cả <code class="font-mono text-xs">A[i]</code> và <code class="font-mono text-xs">A[j]</code> đều là <strong>số nguyên tố</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Subtasks -->
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Ràng buộc Subtask</h4>
+                            <div class="space-y-1.5 text-xs text-slate-600">
+                                <div class="flex justify-between"><span>• <strong>Subtask 1 (40%):</strong> N ≤ 10³</span><span class="text-slate-400">Duyệt O(N²)</span></div>
+                                <div class="flex justify-between"><span>• <strong>Subtask 2 (30%):</strong> N ≤ 10⁵, A[i] ≤ 10⁴</span><span class="text-slate-400">Sàng nguyên tố</span></div>
+                                <div class="flex justify-between"><span>• <strong>Subtask 3 (30%):</strong> N ≤ 2·10⁵, A[i] ≤ 10⁶</span><span class="text-indigo-600 font-semibold">STL map / Mảng đếm</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Hints (Anti-spoiler 3 levels) -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+                        <div class="flex items-center gap-1.5 text-xs font-bold text-purple-700">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Gợi ý AI chống xem trước (Chọn từng nấc)
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="showHint(1)" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold transition-all">
+                                💡 Nấc 1: Ý tưởng
+                            </button>
+                            <button onclick="showHint(2)" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold transition-all">
+                                🧩 Nấc 2: Cấu trúc dữ liệu
+                            </button>
+                            <button onclick="showHint(3)" class="px-3 py-1.5 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold transition-all">
+                                ⚡ Nấc 3: Tối ưu O(N)
+                            </button>
+                        </div>
+                        <div id="ai-hint-box" class="hidden p-3.5 rounded-xl bg-slate-900 text-slate-200 text-xs leading-relaxed border border-purple-500/40 shadow-inner"></div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Dark Code Editor & Test Cases -->
+                <div class="lg:col-span-7 flex flex-col gap-4">
+                    <div class="bg-[#0F172A] rounded-2xl shadow-xl overflow-hidden border border-slate-800 flex flex-col flex-1">
+                        <!-- Editor Header -->
+                        <div class="flex items-center justify-between px-4 py-2.5 bg-[#1E293B] border-b border-slate-700">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <select id="lang-select" onchange="changeLanguage()" class="ml-3 bg-slate-900 text-slate-200 text-xs font-mono px-2.5 py-1 rounded-lg border border-slate-700 focus:outline-none focus:border-indigo-500">
+                                    <option value="cpp">C++17 (GCC 11.2)</option>
+                                    <option value="python">Python 3.10</option>
+                                </select>
+                            </div>
+                            <span class="text-[11px] font-mono text-slate-400">main.cpp</span>
+                        </div>
+
+                        <!-- Code Textarea -->
+                        <textarea id="code-editor" spellcheck="false" class="code-scroll w-full h-72 lg:h-80 bg-[#0F172A] text-slate-100 font-mono text-xs sm:text-sm p-4 focus:outline-none resize-none leading-relaxed">#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+const int MAXA = 1e6 + 5;
+bool isPrime[MAXA];
+
+void sieve() {
+    fill(isPrime + 2, isPrime + MAXA, true);
+    for (int i = 2; i * i &lt; MAXA; ++i)
+        if (isPrime[i])
+            for (int j = i * i; j &lt; MAXA; j += i)
+                isPrime[j] = false;
+}
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    sieve();
+    int n, k;
+    cin &gt;&gt; n &gt;&gt; k;
+    map&lt;int, long long&gt; cnt;
+    long long ans = 0;
+    for (int i = 0; i &lt; n; ++i) {
+        int x; cin &gt;&gt; x;
+        if (isPrime[x] && k - x &gt;= 2 && k - x &lt; MAXA && isPrime[k - x])
+            ans += cnt[k - x];
+        if (isPrime[x]) cnt[x]++;
+    }
+    cout &lt;&lt; ans;
+    return 0;
+}</textarea>
+
+                        <!-- Action Bar -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#1E293B] border-t border-slate-700">
+                            <div class="text-xs text-slate-400">
+                                Sẵn sàng chấm với bộ test chuẩn Themis
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="runJudge('sample')" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold transition-all flex items-center gap-1.5">
+                                    <i data-lucide="play" class="w-3.5 h-3.5"></i> Chạy thử mẫu
+                                </button>
+                                <button onclick="runJudge('submit')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-1.5">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Nộp bài & Chấm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Test Case Status Panel -->
+                    <div class="glass-card rounded-2xl p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Trạng thái Test Case (Trực quan)</h4>
+                            <span id="judge-summary" class="text-xs font-bold text-slate-500">Chưa nộp bài</span>
+                        </div>
+                        <div id="test-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                            <!-- Default placeholder tests -->
+                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                <div class="text-[11px] font-bold text-slate-500">Test 01</div>
+                                <div class="text-xs font-mono font-bold text-slate-400 mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                <div class="text-[11px] font-bold text-slate-500">Test 02</div>
+                                <div class="text-xs font-mono font-bold text-slate-400 mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                <div class="text-[11px] font-bold text-slate-500">Test 03</div>
+                                <div class="text-xs font-mono font-bold text-slate-400 mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                <div class="text-[11px] font-bold text-slate-500">Test 04</div>
+                                <div class="text-xs font-mono font-bold text-slate-400 mt-0.5">—</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
+                                <div class="text-[11px] font-bold text-slate-500">Test 05</div>
+                                <div class="text-xs font-mono font-bold text-slate-400 mt-0.5">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. AI DOCS & EXAM GENERATOR TAB -->
+        <section id="tab-ai-docs" class="tab-content hidden space-y-6 animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Left: Drag & Drop Upload + Search -->
+                <div class="glass-card rounded-2xl p-6 shadow-sm space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="folder-up" class="w-5 h-5 text-indigo-600"></i> Kho tài liệu & Tải lên PDF/DOCX
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">AI tự động phân tích chuyên đề và trích xuất câu hỏi từ tài liệu giáo viên.</p>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div onclick="simulateUpload()" class="border-2 border-dashed border-indigo-200 hover:border-indigo-500 bg-indigo-50/40 hover:bg-indigo-50 rounded-2xl p-8 text-center cursor-pointer transition-all group">
+                        <div class="w-12 h-12 mx-auto rounded-xl bg-white shadow-sm flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 mt-3">Kéo thả tệp PDF hoặc DOCX vào đây</p>
+                        <p class="text-xs text-slate-400 mt-1">Hỗ trợ tối đa 25MB • Tự động nhận diện công thức toán/code</p>
+                    </div>
+
+                    <!-- Search bar -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" placeholder="Tìm kiếm tài liệu theo chuyên đề (VD: Quy hoạch động, Đồ thị...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                    </div>
+
+                    <!-- Recent Docs -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-100 hover:border-indigo-200 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="px-2 py-1 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">PDF</span>
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-800">Chuyen_de_So_hoc_HSG_2026.pdf</div>
+                                    <div class="text-[11px] text-slate-400">Đã trích xuất 45 câu hỏi • 3.2 MB</div>
+                                </div>
+                            </div>
+                            <i data-lucide="download" class="w-4 h-4 text-slate-400 hover:text-indigo-600 cursor-pointer"></i>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-100 hover:border-indigo-200 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="px-2 py-1 rounded bg-blue-50 text-blue-600 text-[10px] font-bold">DOCX</span>
+                                <div>
+                                    <div class="text-xs font-semibold text-slate-800">Bo_de_luyen_QHĐ_co_ban_nang_cao.docx</div>
+                                    <div class="text-[11px] text-slate-400">Đã trích xuất 12 bài code • 1.8 MB</div>
+                                </div>
+                            </div>
+                            <i data-lucide="download" class="w-4 h-4 text-slate-400 hover:text-indigo-600 cursor-pointer"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Matrix Exam Generator + Themis Test Gen -->
+                <div class="space-y-6">
+                    <!-- Exam Matrix Form -->
+                    <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-5 h-5 text-purple-600"></i> Thiết lập Ma trận sinh đề AI
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Tùy chỉnh số lượng câu hỏi theo cấu trúc chuẩn mới.</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Số câu 4 lựa chọn</label>
+                                <input type="number" value="12" min="1" max="40" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Số câu Đúng/Sai</label>
+                                <input type="number" value="4" min="1" max="10" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Số bài lập trình</label>
+                                <input type="number" value="3" min="1" max="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Mức độ khó</label>
+                                <select class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
+                                    <option>Cấp Trường (Cơ bản)</option>
+                                    <option selected>Cấp Tỉnh (Khá - Giỏi)</option>
+                                    <option>Quốc Gia (Chuyên sâu)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button onclick="showToast('AI đang khởi tạo đề thi kèm đáp án chi tiết...', 'success')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Sinh đề kèm đáp án
+                        </button>
+                    </div>
+
+                    <!-- Themis Test Case Generator Preview -->
+                    <div class="bg-[#0F172A] text-white rounded-2xl p-5 shadow-lg border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold flex items-center gap-2 text-emerald-400">
+                                <i data-lucide="terminal-square" class="w-4 h-4"></i> Trình sinh bộ test chuẩn Themis
+                            </h3>
+                            <button onclick="generateThemisTest()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition-colors">
+                                Sinh cặp test mới
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 font-mono text-xs">
+                            <div class="bg-slate-900 rounded-xl p-3 border border-slate-700">
+                                <div class="text-slate-400 text-[10px] mb-1 uppercase">DEMCAP.INP</div>
+                                <div id="themis-inp" class="text-indigo-300">6 10<br>3 5 7 5 2 8</div>
+                            </div>
+                            <div class="bg-slate-900 rounded-xl p-3 border border-slate-700">
+                                <div class="text-slate-400 text-[10px] mb-1 uppercase">DEMCAP.OUT</div>
+                                <div id="themis-out" class="text-emerald-400 font-bold">2</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. LEADERBOARD & EXCEL EXPORT TAB -->
+        <section id="tab-leaderboard" class="tab-content hidden space-y-5 animate-fade-in">
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="table-2" class="w-5 h-5 text-indigo-600"></i> Bảng điểm tổng hợp đội tuyển
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Theo dõi chi tiết điểm trắc nghiệm và từng bài lập trình.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <!-- Search -->
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                            <input type="text" id="score-search" onkeyup="filterLeaderboard()" placeholder="Tìm họ tên..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-indigo-500 w-44 sm:w-52">
+                        </div>
+                        <!-- Class Filter -->
+                        <select id="class-filter" onchange="filterLeaderboard()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:border-indigo-500">
+                            <option value="ALL">Tất cả lớp</option>
+                            <option value="12A1">Lớp 12A1</option>
+                            <option value="11A2">Lớp 11A2</option>
+                            <option value="10A1">Lớp 10A1</option>
+                        </select>
+                        <!-- Export Excel Button -->
+                        <button onclick="exportExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất Excel (.xlsx)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Data Table -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-sm text-left" id="score-table">
+                        <thead class="bg-slate-900 text-slate-200 text-xs uppercase">
+                            <tr>
+                                <th class="px-4 py-3.5 text-center w-16">Hạng</th>
+                                <th class="px-4 py-3.5">Họ và tên</th>
+                                <th class="px-4 py-3.5">Lớp</th>
+                                <th class="px-4 py-3.5 text-center">Trắc nghiệm</th>
+                                <th class="px-4 py-3.5 text-center">Bài 1 (Số học)</th>
+                                <th class="px-4 py-3.5 text-center">Bài 2 (STL)</th>
+                                <th class="px-4 py-3.5 text-center">Bài 3 (QHĐ)</th>
+                                <th class="px-4 py-3.5 text-center">Tổng điểm</th>
+                                <th class="px-4 py-3.5 text-center">Xếp loại</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr class="hover:bg-indigo-50/40 transition-colors" data-class="12A1">
+                                <td class="px-4 py-3 text-center font-extrabold text-amber-500">1</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">Nguyễn Minh Khôi</td>
+                                <td class="px-4 py-3 text-slate-600">12A1</td>
+                                <td class="px-4 py-3 text-center font-mono">4.75</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">5.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">5.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">4.75</td>
+                                <td class="px-4 py-3 text-center font-extrabold text-indigo-700 font-mono">19.50</td>
+                                <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Xuất sắc</span></td>
+                            </tr>
+                            <tr class="hover:bg-indigo-50/40 transition-colors" data-class="11A2">
+                                <td class="px-4 py-3 text-center font-extrabold text-slate-500">2</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">Trần Bảo Ngọc</td>
+                                <td class="px-4 py-3 text-slate-600">11A2</td>
+                                <td class="px-4 py-3 text-center font-mono">4.50</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">5.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">4.75</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">4.50</td>
+                                <td class="px-4 py-3 text-center font-extrabold text-indigo-700 font-mono">18.75</td>
+                                <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Xuất sắc</span></td>
+                            </tr>
+                            <tr class="hover:bg-indigo-50/40 transition-colors" data-class="12A1">
+                                <td class="px-4 py-3 text-center font-extrabold text-orange-500">3</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">Lê Hoàng Phúc</td>
+                                <td class="px-4 py-3 text-slate-600">12A1</td>
+                                <td class="px-4 py-3 text-center font-mono">4.25</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">5.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">4.50</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">4.50</td>
+                                <td class="px-4 py-3 text-center font-extrabold text-indigo-700 font-mono">18.25</td>
+                                <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Giỏi</span></td>
+                            </tr>
+                            <tr class="hover:bg-indigo-50/40 transition-colors" data-class="10A1">
+                                <td class="px-4 py-3 text-center font-bold text-slate-400">4</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">Phạm Gia Huy</td>
+                                <td class="px-4 py-3 text-slate-600">10A1</td>
+                                <td class="px-4 py-3 text-center font-mono">4.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-emerald-600 font-semibold">5.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">4.00</td>
+                                <td class="px-4 py-3 text-center font-mono text-rose-500 font-semibold">3.50</td>
+                                <td class="px-4 py-3 text-center font-extrabold text-indigo-700 font-mono">16.50</td>
+                                <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">Giỏi</span></td>
+                            </tr>
+                            <tr class="hover:bg-indigo-50/40 transition-colors" data-class="11A2">
+                                <td class="px-4 py-3 text-center font-bold text-slate-400">5</td>
+                                <td class="px-4 py-3 font-bold text-slate-900">Vũ Thảo Vy</td>
+                                <td class="px-4 py-3 text-slate-600">11A2</td>
+                                <td class="px-4 py-3 text-center font-mono">3.75</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">4.50</td>
+                                <td class="px-4 py-3 text-center font-mono text-amber-600 font-semibold">3.75</td>
+                                <td class="px-4 py-3 text-center font-mono text-rose-500 font-semibold">3.00</td>
+                                <td class="px-4 py-3 text-center font-extrabold text-indigo-700 font-mono">15.00</td>
+                                <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Khá</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 bg-white mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>© 2026 <strong>TinHocHSG Pro</strong>. Nền tảng Bồi dưỡng Học sinh giỏi Tin học THPT.</div>
+            <div class="flex items-center gap-4">
+                <span>Chuẩn đề thi 2026</span>
+                <span>•</span>
+                <span>Hỗ trợ C++17 / Python 3</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Tab Switching
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Show selected tab
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // Update desktop nav button styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Show Hero banner prominently on Dashboard, compact/hide if needed
+            const hero = document.getElementById('hero-banner');
+            if (tabId === 'dashboard') {
+                hero.classList.remove('hidden');
+            } else {
+                hero.classList.add('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // Role Switcher
+        function setRole(role) {
+            const btnTeacher = document.getElementById('role-teacher');
+            const btnStudent = document.getElementById('role-student');
+            const badge = document.getElementById('role-badge-text');
+
+            if (role === 'teacher') {
+                btnTeacher.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow";
+                btnStudent.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+                badge.textContent = "Giáo viên phụ trách";
+                showToast("Đã chuyển sang góc nhìn Giáo viên", "info");
+            } else {
+                btnStudent.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow";
+                btnTeacher.className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all";
+                badge.textContent = "Học sinh đội tuyển";
+                showToast("Đã chuyển sang góc nhìn Học sinh", "info");
+            }
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+            toast.className = `${bgClass} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 pointer-events-auto animate-fade-in`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Quiz Countdown Timer
+        let timerSeconds = 45 * 60;
+        setInterval(() => {
+            if (timerSeconds > 0) {
+                timerSeconds--;
+                const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+                const s = String(timerSeconds % 60).padStart(2, '0');
+                const el = document.getElementById('quiz-timer');
+                if (el) el.textContent = `${m}:${s}`;
+            }
+        }, 1000);
+
+        // Submit Quiz
+        function submitQuiz() {
+            document.getElementById('exp-q1').classList.remove('hidden');
+            document.getElementById('exp-q2').classList.remove('hidden');
+            showToast("Đã nộp bài! Hãy xem giải thích chi tiết bên dưới từng câu.", "success");
+        }
+
+        // AI Hints in Online Judge
+        function showHint(level) {
+            const box = document.getElementById('ai-hint-box');
+            box.classList.remove('hidden');
+            const hints = {
+                1: "<strong>💡 Nấc 1 (Ý tưởng):</strong> Với mỗi phần tử A[i] là số nguyên tố, thay vì duyệt tìm j ở phía sau, hãy tính giá trị cần tìm là <code>target = K - A[i]</code> và kiểm tra xem <code>target</code> có phải số nguyên tố hay không.",
+                2: "<strong>🧩 Nấc 2 (Cấu trúc dữ liệu):</strong> Dùng Sàng Eratosthenes đánh dấu mảng <code>isPrime[]</code> đến 10⁶. Sau đó dùng <code>std::map</code> (hoặc mảng tần suất) để lưu số lần xuất hiện của các số nguyên tố đã đi qua.",
+                3: "<strong>⚡ Nấc 3 (Tối ưu O(N)):</strong> Khi duyệt đến phần tử x, cộng trực tiếp <code>cnt[K - x]</code> vào kết quả <code>ans</code> trước khi tăng <code>cnt[x]++</code> để đảm bảo điều kiện chỉ số <code>i &lt; j</code>."
+            };
+            box.innerHTML = hints[level];
+        }
+
+        // Change Code Language
+        function changeLanguage() {
+            const lang = document.getElementById('lang-select').value;
+            const editor = document.getElementById('code-editor');
+            if (lang === 'python') {
+                editor.value = `import sys
+from collections import defaultdict
+
+def solve():
+    data = sys.stdin.read().split()
+    n, k = int(data[0]), int(data[1])
+    arr = list(map(int, data[2:2+n]))
+    
+    MAXA = 10**6 + 5
+    is_prime = [True] * MAXA
+    is_prime[0] = is_prime[1] = False
+    for i in range(2, int(MAXA**0.5) + 1):
+        if is_prime[i]:
+            for j in range(i*i, MAXA, i):
+                is_prime[j] = False
+                
+    cnt = defaultdict(int)
+    ans = 0
+    for x in arr:
+        if x < MAXA and is_prime[x]:
+            target = k - x
+            if 2 <= target < MAXA and is_prime[target]:
+                ans += cnt[target]
+            cnt[x] += 1
+    print(ans)
+
+if __name__ == '__main__':
+    solve()`;
+            } else {
+                editor.value = `#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXA = 1e6 + 5;
+bool isPrime[MAXA];
+
+void sieve() {
+    fill(isPrime + 2, isPrime + MAXA, true);
+    for (int i = 2; i * i < MAXA; ++i)
+        if (isPrime[i])
+            for (int j = i * i; j < MAXA; j += i)
+                isPrime[j] = false;
+}
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(0);
+    sieve();
+    int n, k;
+    cin >> n >> k;
+    map<int, long long> cnt;
+    long long ans = 0;
+    for (int i = 0; i < n; ++i) {
+        int x; cin >> x;
+        if (isPrime[x] && k - x >= 2 && k - x < MAXA && isPrime[k - x])
+            ans += cnt[k - x];
+        if (isPrime[x]) cnt[x]++;
+    }
+    cout << ans;
+    return 0;
+}`;
+            }
+        }
+
+        // Simulate Online Judge
+        function runJudge(mode) {
+            const grid = document.getElementById('test-grid');
+            const summary = document.getElementById('judge-summary');
+            const results = mode === 'sample'
+                ? [{ id: 'Test 01', status: 'AC', time: '0.01s' }, { id: 'Test 02', status: 'AC', time: '0.02s' }]
+                : [
+                    { id: 'Test 01', status: 'AC', time: '0.01s' },
+                    { id: 'Test 02', status: 'AC', time: '0.02s' },
+                    { id: 'Test 03', status: 'AC', time: '0.08s' },
+                    { id: 'Test 04', status: 'TLE', time: '1.01s' },
+                    { id: 'Test 05', status: 'WA', time: '0.05s' }
+                ];
+
+            grid.innerHTML = results.map(t => {
+                const style = t.status === 'AC'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    : t.status === 'TLE'
+                    ? 'bg-amber-50 border-amber-200 text-amber-700'
+                    : 'bg-rose-50 border-rose-200 text-rose-700';
+                return `
+                    <div class="p-2.5 rounded-xl border ${style} text-center animate-fade-in">
+                        <div class="text-[11px] font-bold opacity-80">${t.id}</div>
+                        <div class="text-xs font-mono font-extrabold mt-0.5">${t.status}</div>
+                        <div class="text-[10px] opacity-70 font-mono">${t.time}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (mode === 'sample') {
+                summary.innerHTML = '<span class="text-emerald-600">Mẫu đúng: 2/2 AC</span>';
+                showToast("Chạy thử mẫu thành công (2/2 AC)!", "success");
+            } else {
+                summary.innerHTML = '<span class="text-amber-600">Điểm: 60/100 (3 AC, 1 TLE, 1 WA)</span>';
+                showToast("Đã chấm xong bài nộp trên 5 test tiêu biểu.", "info");
+            }
+        }
+
+        // Simulate Upload
+        function simulateUpload() {
+            showToast("Đã tải tệp lên thành công! AI đang phân tích nội dung...", "success");
+        }
+
+        // Generate Themis Test Pair
+        function generateThemisTest() {
+            const samples = [
+                { inp: "6 10<br>3 5 7 5 2 8", out: "2" },
+                { inp: "5 12<br>5 7 5 7 11", out: "4" },
+                { inp: "8 14<br>3 11 7 7 2 13 5 9", out: "2" }
+            ];
+            const pick = samples[Math.floor(Math.random() * samples.length)];
+            document.getElementById('themis-inp').innerHTML = pick.inp;
+            document.getElementById('themis-out').textContent = pick.out;
+            showToast("Đã sinh cặp file INP / OUT chuẩn Themis mới!", "success");
+        }
+
+        // Filter Leaderboard
+        function filterLeaderboard() {
+            const search = document.getElementById('score-search').value.toLowerCase();
+            const cls = document.getElementById('class-filter').value;
+            const rows = document.querySelectorAll('#score-table tbody tr');
+
+            rows.forEach(row => {
+                const name = row.children[1].textContent.toLowerCase();
+                const rowClass = row.getAttribute('data-class');
+                const matchSearch = name.includes(search);
+                const matchClass = cls === 'ALL' || rowClass === cls;
+                row.style.display = (matchSearch && matchClass) ? '' : 'none';
+            });
+        }
+
+        // Export Excel Simulation
+        function exportExcel() {
+            showToast("Đang xuất tệp Bang_diem_TinHocHSG_Pro.xlsx...", "success");
+        }
+
+        // Initialize Chart.js Competency Chart
+        window.addEventListener('DOMContentLoaded', () => {
+            const ctx = document.getElementById('competencyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Trắc nghiệm', 'Số học tối ưu', 'STL (vector/map)', 'Quay lui', 'Quy hoạch động'],
+                    datasets: [{
+                        label: 'Mức độ thành thạo (%)',
+                        data: [88, 79, 84, 65, 58],
+                        backgroundColor: [
+                            'rgba(79, 70, 229, 0.85)',
+                            'rgba(124, 58, 237, 0.85)',
+                            'rgba(16, 185, 129, 0.85)',
+                            'rgba(245, 158, 11, 0.85)',
+                            'rgba(14, 165, 233, 0.85)'
+                        ],
+                        borderRadius: 10,
+                        barThickness: 36,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 10,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11, weight: '600' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
